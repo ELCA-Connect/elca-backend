@@ -77,3 +77,7 @@ logging:
   level:
     root: INFO
     org.hibernate.SQL: WARN
+
+server:
+  port: ${PORT:8080}
+  forward-headers-strategy: framework
