@@ -1,0 +1,599 @@
+:root {
+    color-scheme: light;
+    --elca-background: #f4faf9;
+    --elca-content: #f4faf9;
+    --elca-surface: #ffffff;
+    --elca-text: #001b3c;
+    --elca-secondary-text: #3d4947;
+    --elca-primary: #00685d;
+    --elca-primary-pressed: #005048;
+    --elca-on-primary: #ffffff;
+    --elca-border: #6d7a77;
+    --elca-divider: #c9d2d0;
+    --elca-card-border: rgba(42, 157, 143, 0.12);
+    --elca-error: #ba1a1a;
+    --elca-placeholder: #6c757d;
+    --elca-header: #00685d;
+    --elca-focus-ring: rgba(0, 104, 93, 0.22);
+}
+
+@font-face {
+    font-family: "Lexend";
+    src: url("../fonts/Lexend-Regular.ttf") format("truetype");
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Lexend";
+    src: url("../fonts/Lexend-Medium.ttf") format("truetype");
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Lexend";
+    src: url("../fonts/Lexend-Bold.ttf") format("truetype");
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    min-height: 100%;
+    margin: 0;
+    overflow-x: hidden;
+    background: var(--elca-background);
+}
+
+body,
+button,
+input,
+select,
+textarea {
+    font-family: "Lexend", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+body {
+    color: var(--elca-text);
+    font-size: 16px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+}
+
+a {
+    color: var(--elca-primary);
+    font-weight: 500;
+    text-decoration: none;
+    text-underline-offset: 3px;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+    outline: 2px solid var(--elca-primary);
+    outline-offset: 2px;
+}
+
+.elca-auth-page {
+    min-height: 100dvh;
+    background: var(--elca-background);
+}
+
+.elca-auth-card {
+    width: 100%;
+    min-height: 100dvh;
+    overflow: hidden;
+    background: var(--elca-content);
+}
+
+.elca-auth-hero {
+    position: relative;
+    height: 176px;
+    overflow: hidden;
+    background: var(--elca-header);
+    color: #ffffff;
+}
+
+.elca-auth-brand {
+    position: relative;
+    z-index: 2;
+    display: inline-block;
+    margin: 13px 24px 0;
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 22px;
+}
+
+.elca-auth-pattern {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.elca-auth-pattern path,
+.elca-auth-pattern rect {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.22);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2;
+}
+
+.elca-auth-wave {
+    position: absolute;
+    right: -1px;
+    bottom: -1px;
+    left: -1px;
+    display: block;
+    width: calc(100% + 2px);
+    height: 86px;
+    color: var(--elca-content);
+}
+
+.elca-auth-wave path {
+    fill: currentColor;
+}
+
+.elca-auth-main {
+    padding: 0 24px 36px;
+}
+
+.elca-auth-header-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.elca-auth-title {
+    max-width: 100%;
+    margin: 0;
+    color: var(--elca-text);
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 34px;
+    letter-spacing: -0.35px;
+}
+
+.elca-auth-title::after {
+    display: block;
+    width: 36px;
+    height: 4px;
+    margin-top: 9px;
+    border-radius: 999px;
+    background: var(--elca-primary);
+    content: "";
+}
+
+.elca-auth-body {
+    margin-top: 18px;
+}
+
+.elca-required-note {
+    margin: -7px 0 16px;
+    color: var(--elca-secondary-text);
+    font-size: 15px;
+    line-height: 22px;
+}
+
+.elca-form,
+#kc-form-login,
+#kc-register-form,
+#kc-reset-password-form,
+#kc-passwd-update-form,
+#kc-otp-login-form,
+#kc-totp-settings-form,
+#kc-verify-email-form,
+#kc-email-otp-form {
+    width: 100%;
+}
+
+.elca-field,
+.pf-v5-c-form__group,
+.form-group {
+    margin: 0 0 16px;
+}
+
+.elca-field label,
+.pf-v5-c-form__label,
+.pf-v5-c-form__label-text,
+label:not(.elca-checkbox) {
+    display: block;
+    margin: 0 0 6px;
+    color: var(--elca-text);
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 22px;
+}
+
+.elca-required,
+.pf-v5-c-form__label-required,
+.pf-v5-c-form__helper-text-icon {
+    color: var(--elca-error);
+}
+
+input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]),
+select,
+textarea,
+.pf-v5-c-form-control {
+    width: 100%;
+    min-width: 0;
+    min-height: 52px;
+    padding: 0 14px;
+    border: 1px solid var(--elca-border);
+    border-radius: 8px;
+    background: var(--elca-surface);
+    color: var(--elca-text);
+    font-size: 16px;
+    font-weight: 400;
+    box-shadow: none;
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+textarea {
+    padding-top: 12px;
+    padding-bottom: 12px;
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: var(--elca-placeholder);
+    opacity: 1;
+}
+
+input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):focus,
+select:focus,
+textarea:focus,
+.pf-v5-c-form-control:focus-within {
+    border-color: var(--elca-primary);
+    outline: none;
+    box-shadow: 0 0 0 1px var(--elca-primary), 0 0 0 4px var(--elca-focus-ring);
+}
+
+.elca-field--error input,
+input[aria-invalid="true"],
+.pf-m-error,
+.pf-m-error input {
+    border-color: var(--elca-error) !important;
+}
+
+.elca-field-error,
+.pf-v5-c-form__helper-text.pf-m-error,
+.pf-v5-c-helper-text__item.pf-m-error,
+.pf-v5-c-form__helper-text,
+.pf-v5-c-form__helper-text-item-text {
+    display: block;
+    margin-top: 5px;
+    color: var(--elca-error);
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 20px;
+}
+
+.elca-password,
+.pf-v5-c-input-group,
+.pf-v5-c-input-group__item,
+.pf-v5-c-form-control:has(input[type="password"]) {
+    position: relative;
+}
+
+.elca-password input {
+    padding-right: 52px !important;
+}
+
+.elca-password-toggle,
+button[data-password-toggle],
+.pf-v5-c-button.pf-m-control {
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--elca-text);
+    cursor: pointer;
+}
+
+.elca-password-toggle svg {
+    width: 20px;
+    height: 20px;
+}
+
+.elca-login-options {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 44px;
+    margin: -2px 0 16px;
+}
+
+.elca-checkbox {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    gap: 9px;
+    margin: 0;
+    color: var(--elca-secondary-text);
+    font-size: 15px;
+    font-weight: 400;
+    cursor: pointer;
+}
+
+.elca-checkbox input,
+input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: var(--elca-primary);
+}
+
+.elca-touch-link {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+}
+
+.elca-button,
+input[type="submit"],
+button[type="submit"],
+.pf-v5-c-button.pf-m-primary,
+.pf-v5-c-button.pf-m-secondary {
+    display: inline-flex;
+    width: 100%;
+    min-height: 52px;
+    align-items: center;
+    justify-content: center;
+    padding: 0 18px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    font-size: 17px;
+    font-weight: 500;
+    line-height: 22px;
+    text-align: center;
+    cursor: pointer;
+    transition: background-color 150ms ease, transform 80ms ease, opacity 150ms ease;
+}
+
+.elca-button--primary,
+input[type="submit"],
+button[type="submit"],
+.pf-v5-c-button.pf-m-primary {
+    background: var(--elca-primary);
+    color: var(--elca-on-primary);
+}
+
+.elca-button--primary:hover,
+input[type="submit"]:hover,
+button[type="submit"]:hover,
+.pf-v5-c-button.pf-m-primary:hover {
+    background: var(--elca-primary-pressed);
+    text-decoration: none;
+}
+
+.elca-button--outline,
+.pf-v5-c-button.pf-m-secondary {
+    border-color: var(--elca-border);
+    background: var(--elca-surface);
+    color: var(--elca-text);
+}
+
+.elca-button--outline:hover,
+.pf-v5-c-button.pf-m-secondary:hover {
+    border-color: var(--elca-primary);
+    background: var(--elca-surface);
+    text-decoration: none;
+}
+
+.elca-button:active,
+input[type="submit"]:active,
+button[type="submit"]:active {
+    transform: scale(0.98);
+}
+
+.elca-button[disabled],
+input[type="submit"][disabled],
+button[type="submit"][disabled],
+.elca-button--loading {
+    cursor: wait;
+    opacity: 0.72;
+}
+
+.elca-divider {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 16px;
+    margin: 17px 0 15px;
+    color: var(--elca-secondary-text);
+    font-size: 15px;
+    line-height: 22px;
+}
+
+.elca-divider::before,
+.elca-divider::after {
+    height: 1px;
+    background: var(--elca-divider);
+    content: "";
+}
+
+.elca-google-icon {
+    width: 20px;
+    height: 20px;
+    flex: 0 0 20px;
+    margin-right: 10px;
+}
+
+.elca-auth-footer {
+    margin-top: 24px;
+    color: var(--elca-secondary-text);
+    font-size: 15px;
+    line-height: 22px;
+    text-align: center;
+}
+
+.elca-secondary-actions {
+    display: grid;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.elca-instruction,
+.instruction,
+#kc-info-message p,
+#kc-error-message p {
+    margin: 0 0 18px;
+    color: var(--elca-secondary-text);
+    font-size: 15px;
+    line-height: 22px;
+    text-align: center;
+}
+
+.elca-alert,
+.pf-v5-c-alert {
+    margin: 0 0 16px;
+    padding: 12px 14px;
+    border: 1px solid var(--elca-error);
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--elca-error) 8%, transparent);
+    color: var(--elca-error);
+    font-size: 14px;
+    line-height: 20px;
+}
+
+.pf-v5-c-alert__icon,
+.pf-v5-c-alert__action {
+    display: none;
+}
+
+.pf-v5-c-alert__title,
+.kc-feedback-text {
+    color: inherit;
+    font-size: inherit;
+}
+
+.pf-v5-c-form__actions,
+#kc-form-buttons {
+    display: grid;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+#kc-registration-container,
+#kc-registration,
+#kc-info,
+#kc-info-wrapper {
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    color: inherit;
+}
+
+#kc-totp-secret-qr-code {
+    display: block;
+    max-width: 210px;
+    margin: 12px auto;
+    padding: 10px;
+    border-radius: 8px;
+    background: #ffffff;
+}
+
+#kc-totp-settings,
+#kc-totp-supported-apps {
+    padding-left: 22px;
+    color: var(--elca-secondary-text);
+}
+
+#kc-totp-settings li {
+    margin-bottom: 12px;
+}
+
+.elca-otp-input {
+    text-align: center;
+    letter-spacing: 0.35em;
+    font-size: 22px !important;
+    font-variant-numeric: tabular-nums;
+}
+
+.elca-resend {
+    min-height: 44px;
+    padding: 8px 0;
+    border: 0;
+    background: transparent;
+    color: var(--elca-primary);
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.elca-resend:hover {
+    text-decoration: underline;
+}
+
+@media (min-width: 576px) {
+    :root {
+        --elca-content: #ffffff;
+    }
+
+    .elca-auth-page {
+        display: flex;
+        min-height: 100dvh;
+        align-items: flex-start;
+        justify-content: center;
+        padding: 32px 24px;
+    }
+
+    .elca-auth-card {
+        width: min(100%, 440px);
+        min-height: 0;
+        border: 1px solid var(--elca-card-border);
+        border-radius: 16px;
+        box-shadow: 0 18px 48px rgba(0, 27, 60, 0.1);
+    }
+}
+
+@media (max-width: 359px) {
+    .elca-auth-brand {
+        margin-right: 18px;
+        margin-left: 18px;
+    }
+
+    .elca-auth-main {
+        padding-right: 18px;
+        padding-left: 18px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+    }
+}

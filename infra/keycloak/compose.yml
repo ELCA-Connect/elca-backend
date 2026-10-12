@@ -12,10 +12,15 @@ services:
       - keycloak_postgres_data:/var/lib/postgresql/data
 
     healthcheck:
-      test: [ "CMD-SHELL", "pg_isready -U ${KEYCLOAK_DB_USERNAME} -d ${KEYCLOAK_DB_NAME}" ]
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${KEYCLOAK_DB_USERNAME} -d ${KEYCLOAK_DB_NAME}"
+        ]
       interval: 10s
       timeout: 5s
       retries: 10
+
 
   keycloak:
     image: quay.io/keycloak/keycloak:26.8.0
@@ -24,6 +29,7 @@ services:
     command:
       - start-dev
       - --health-enabled=true
+      - --metrics-enabled=true
 
     environment:
       KC_DB: postgres
@@ -36,19 +42,33 @@ services:
 
       ELCA_EMAIL_OTP_PEPPER: ${ELCA_EMAIL_OTP_PEPPER}
 
+      # Chỉ sử dụng khi phát triển local.
+      # Giúp thay đổi CSS/FTL hiển thị ngay sau khi refresh.
+      KC_SPI_THEME_CACHE_THEMES: "false"
+      KC_SPI_THEME_CACHE_TEMPLATES: "false"
+      KC_SPI_THEME_STATIC_MAX_AGE: "-1"
+
     ports:
       - "8081:8080"
+      - "9000:9000"
 
     volumes:
+      # Email OTP extension đã build ở máy local.
       - type: bind
         source: ../../keycloak-extensions/email-otp/target/keycloak-email-otp-1.0.0-SNAPSHOT.jar
         target: /opt/keycloak/providers/keycloak-email-otp.jar
+        read_only: true
+
+      # Theme ELCA Connect.
+      - type: bind
+        source: ../../keycloak-themes/elca-connect
+        target: /opt/keycloak/themes/elca-connect
         read_only: true
 
     depends_on:
       keycloak-db:
         condition: service_healthy
 
+
 volumes:
   keycloak_postgres_data:
-
