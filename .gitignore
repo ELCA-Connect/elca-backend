@@ -40,5 +40,8 @@ logs/
 **/.env
 infra/.env
 
-
+# Temporary files
+*.tmp
+.tmp/
+**/.tmp/
 
