@@ -3,7 +3,7 @@ package com.elca.elcaconnect.medication.service.impl;
 import com.elca.elcaconnect.config.MedicationSchedulerProperties;
 import com.elca.elcaconnect.medication.enums.MedicationIntakeResolutionSource;
 import com.elca.elcaconnect.medication.enums.MedicationIntakeStatus;
-import com.elca.elcaconnect.medication.model.MedicationIntake;
+import com.elca.elcaconnect.medication.entity.MedicationIntake;
 import com.elca.elcaconnect.medication.repository.MedicationIntakeRepository;
 import com.elca.elcaconnect.medication.service.MedicationIntakeMissedService;
 import lombok.AccessLevel;

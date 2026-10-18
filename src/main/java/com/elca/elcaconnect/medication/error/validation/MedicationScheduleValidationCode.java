@@ -3,7 +3,7 @@ package com.elca.elcaconnect.medication.error.validation;
 import lombok.experimental.UtilityClass;
 
 @UtilityClass
-public class MedicationScheduleValidationCode {
+public final class MedicationScheduleValidationCode {
     public static final String DOSE_AMOUNT_REQUIRED = "MEDICATION_SCHEDULE_DOSE_AMOUNT_REQUIRED";
 
     public static final String DOSE_AMOUNT_INVALID = "MEDICATION_SCHEDULE_DOSE_AMOUNT_INVALID";

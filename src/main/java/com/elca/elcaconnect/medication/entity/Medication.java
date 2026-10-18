@@ -1,4 +1,4 @@
-package com.elca.elcaconnect.medication.model;
+package com.elca.elcaconnect.medication.entity;
 
 import com.elca.elcaconnect.elderprofile.entity.ElderProfile;
 import com.elca.elcaconnect.identity.entity.AppUser;

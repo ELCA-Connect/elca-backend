@@ -3,7 +3,7 @@ package com.elca.elcaconnect.medication.mapper;
 import com.elca.elcaconnect.medication.dto.request.MedicationCreationRequest;
 import com.elca.elcaconnect.medication.dto.request.MedicationUpdateRequest;
 import com.elca.elcaconnect.medication.dto.response.MedicationResponse;
-import com.elca.elcaconnect.medication.model.Medication;
+import com.elca.elcaconnect.medication.entity.Medication;
 import org.mapstruct.*;
 
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.ERROR)
