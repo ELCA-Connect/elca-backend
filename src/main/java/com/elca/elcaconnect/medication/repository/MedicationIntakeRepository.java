@@ -1,7 +1,7 @@
 package com.elca.elcaconnect.medication.repository;
 
 import com.elca.elcaconnect.medication.enums.MedicationIntakeStatus;
-import com.elca.elcaconnect.medication.model.MedicationIntake;
+import com.elca.elcaconnect.medication.entity.MedicationIntake;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;

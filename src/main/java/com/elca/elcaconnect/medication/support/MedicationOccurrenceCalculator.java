@@ -1,7 +1,7 @@
 package com.elca.elcaconnect.medication.support;
 
 import com.elca.elcaconnect.medication.enums.MedicationRecurrenceType;
-import com.elca.elcaconnect.medication.model.MedicationSchedule;
+import com.elca.elcaconnect.medication.entity.MedicationSchedule;
 import org.springframework.stereotype.Component;
 
 import java.time.Instant;

@@ -1,7 +1,7 @@
 package com.elca.elcaconnect.medication.mapper;
 
 import com.elca.elcaconnect.medication.dto.response.MedicationIntakeResponse;
-import com.elca.elcaconnect.medication.model.MedicationIntake;
+import com.elca.elcaconnect.medication.entity.MedicationIntake;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.ReportingPolicy;

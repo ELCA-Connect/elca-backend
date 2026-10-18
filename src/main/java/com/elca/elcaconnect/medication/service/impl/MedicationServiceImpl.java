@@ -12,7 +12,7 @@ import com.elca.elcaconnect.medication.dto.response.MedicationResponse;
 import com.elca.elcaconnect.medication.enums.MedicationStatus;
 import com.elca.elcaconnect.medication.error.MedicationErrorCode;
 import com.elca.elcaconnect.medication.mapper.MedicationMapper;
-import com.elca.elcaconnect.medication.model.Medication;
+import com.elca.elcaconnect.medication.entity.Medication;
 import com.elca.elcaconnect.medication.repository.MedicationRepository;
 import com.elca.elcaconnect.medication.service.MedicationService;
 import lombok.AccessLevel;
