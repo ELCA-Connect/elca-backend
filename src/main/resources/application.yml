@@ -50,6 +50,12 @@ spring:
       include-stacktrace: never
       include-exception: false
 
+  task:
+    scheduling:
+      pool:
+        size: 2
+      thread-name-prefix: elca-scheduler-
+
 server:
   port: ${PORT:8080}
   shutdown: graceful
@@ -84,3 +90,42 @@ logging:
       %logger{36}
       -
       %msg%n
+        
+
+app:
+  medication:
+    scheduler:
+      enabled: ${MEDICATION_SCHEDULER_ENABLED:true}
+      look-back: ${MEDICATION_INTAKE_LOOK_BACK:24h}
+      look-ahead: ${MEDICATION_INTAKE_LOOK_AHEAD:24h}
+      missed-after: ${MEDICATION_INTAKE_MISSED_AFTER:2h}
+      batch-size: ${MEDICATION_SCHEDULER_BATCH_SIZE:200}
+      generation-cron: ${MEDICATION_INTAKE_GENERATION_CRON:0 */5 * * * *}
+      missed-cron: ${MEDICATION_INTAKE_MISSED_CRON:30 */5 * * * *}
+
+    reminder:
+      scheduler:
+        enabled: ${MEDICATION_REMINDER_SCHEDULER_ENABLED:false}
+        polling-delay: ${MEDICATION_REMINDER_SCHEDULER_POLLING_DELAY:PT30S}
+        batch-size: ${MEDICATION_REMINDER_SCHEDULER_BATCH_SIZE:100}
+
+  firebase:
+    enabled: ${FIREBASE_ENABLED:false}
+    project-id: ${FIREBASE_PROJECT_ID:}
+    credentials-base64: ${FIREBASE_CREDENTIALS_BASE64:}
+
+  notification:
+    delivery:
+      enabled: ${NOTIFICATION_DELIVERY_ENABLED:false}
+      polling-delay: ${NOTIFICATION_DELIVERY_POLLING_DELAY:PT10S}
+      batch-size: ${NOTIFICATION_DELIVERY_BATCH_SIZE:100}
+      max-attempts: ${NOTIFICATION_DELIVERY_MAX_ATTEMPTS:5}
+      base-retry-delay: ${NOTIFICATION_DELIVERY_BASE_RETRY_DELAY:PT30S}
+      max-retry-delay: ${NOTIFICATION_DELIVERY_MAX_RETRY_DELAY:PT30M}
+
+  appointment:
+    reminder:
+      scheduler:
+        enabled: ${APPOINTMENT_REMINDER_SCHEDULER_ENABLED:false}
+        polling-delay: ${APPOINTMENT_REMINDER_SCHEDULER_POLLING_DELAY:PT30S}
+        batch-size: ${APPOINTMENT_REMINDER_SCHEDULER_BATCH_SIZE:100}

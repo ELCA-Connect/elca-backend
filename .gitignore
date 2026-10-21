@@ -45,3 +45,24 @@ infra/.env
 .tmp/
 **/.tmp/
 
+# Local uploaded files
+uploads/
+
+# Postman sensitive files
+*postman_environment.json
+
+# Operating system
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Test and coverage output
+coverage/
+test-results/
+surefire-reports/
+
+# Firebase service-account secrets
+firebase-admin*.json
+*-firebase-adminsdk-*.json
+secrets/
+

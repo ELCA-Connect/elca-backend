@@ -43,6 +43,10 @@ spring:
   lifecycle:
     timeout-per-shutdown-phase: 20s
 
+  config:
+    activate:
+      on-profile: prod
+
 management:
   endpoints:
     web:

@@ -14,6 +14,16 @@ app:
     allowed-origins:
       - http://localhost:3000
 
+  medication:
+    scheduler:
+      enabled: true
+      look-back: 24h
+      look-ahead: 24h
+      missed-after: 2h
+      batch-size: 200
+      generation-cron: "0 */5 * * * *"
+      missed-cron: "30 */5 * * * *"
+
   security:
     keycloak-client-id: ${KEYCLOAK_CLIENT_ID:elca-api}
 
