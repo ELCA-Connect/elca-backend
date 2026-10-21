@@ -75,6 +75,9 @@ public class MedicationIntake {
     @Column(name = "notes", length = 1000)
     String notes;
 
+    @Column(name = "reminder_triggered_at")
+    Instant reminderTriggeredAt;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     Instant createdAt;

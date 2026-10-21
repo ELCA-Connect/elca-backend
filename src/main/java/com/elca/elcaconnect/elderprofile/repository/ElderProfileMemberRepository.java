@@ -43,4 +43,7 @@ public interface ElderProfileMemberRepository extends JpaRepository<ElderProfile
 
     @EntityGraph(attributePaths = {"appUser", "addedBy"})
     List<ElderProfileMember> findAllByElderProfileIdAndStatusOrderByCreatedAtAsc(UUID elderProfileId, ElderMemberStatus status);
+
+    @EntityGraph(attributePaths = "appUser")
+    List<ElderProfileMember> findAllByElderProfileIdAndStatus(UUID elderProfileId, ElderMemberStatus status);
 }

@@ -2,10 +2,15 @@ package com.elca.elcaconnect.medication.repository;
 
 import com.elca.elcaconnect.medication.enums.MedicationIntakeStatus;
 import com.elca.elcaconnect.medication.entity.MedicationIntake;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Slice;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.time.Instant;
@@ -34,4 +39,26 @@ public interface MedicationIntakeRepository extends JpaRepository<MedicationInta
     Page<MedicationIntake> findAllByStatusAndScheduledAtLessThanEqualOrderByScheduledAtAsc(MedicationIntakeStatus status,
                                                                                            Instant scheduledAt,
                                                                                            Pageable pageable);
+
+
+    @Query("""
+        SELECT intake.intakeId
+        FROM MedicationIntake intake
+        WHERE intake.status = :status
+          AND intake.reminderTriggeredAt IS NULL
+          AND intake.scheduledAt <= :currentTime
+        ORDER BY intake.scheduledAt ASC
+        """)
+    Slice<UUID> findDueReminderIntakeIds(@Param("status") MedicationIntakeStatus status,
+                                         @Param("currentTime") Instant currentTime,
+                                         Pageable pageable);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @EntityGraph(attributePaths = {"schedule", "schedule.medication", "schedule.medication.elderProfile"})
+    @Query("""
+        SELECT intake
+        FROM MedicationIntake intake
+        WHERE intake.intakeId = :intakeId
+        """)
+    Optional<MedicationIntake> findByIdForReminderProcessing(@Param("intakeId") UUID intakeId);
 }
