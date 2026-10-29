@@ -35,6 +35,8 @@ public record ElderProfileResponse(
         String emergencyContactRelationship,
         ElderProfileStatus status,
         ElderMemberRole currentUserRole,
+        UUID avatarMediaFileId,
+        String avatarUrl,
         Long version,
         Instant createdAt,
         Instant updatedAt

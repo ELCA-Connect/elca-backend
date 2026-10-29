@@ -56,6 +56,12 @@ spring:
         size: 2
       thread-name-prefix: elca-scheduler-
 
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: ${MULTIPART_MAX_FILE_SIZE:5MB}
+      max-request-size: ${MULTIPART_MAX_REQUEST_SIZE:6MB}
+
 server:
   port: ${PORT:8080}
   shutdown: graceful
@@ -129,3 +135,30 @@ app:
         enabled: ${APPOINTMENT_REMINDER_SCHEDULER_ENABLED:false}
         polling-delay: ${APPOINTMENT_REMINDER_SCHEDULER_POLLING_DELAY:PT30S}
         batch-size: ${APPOINTMENT_REMINDER_SCHEDULER_BATCH_SIZE:100}
+
+  storage:
+    r2:
+      endpoint: ${R2_ENDPOINT}
+      access-key-id: ${R2_ACCESS_KEY_ID}
+      secret-access-key: ${R2_SECRET_ACCESS_KEY}
+      bucket: ${R2_BUCKET:elca-private-media}
+      signed-url-duration: ${R2_SIGNED_URL_DURATION:10m}
+
+  ai:
+    chat:
+      max-history-messages: ${AI_CHAT_MAX_HISTORY_MESSAGES:20}
+      unavailable-error-code: ${AI_CHAT_UNAVAILABLE_ERROR_CODE:AI_PROVIDER_UNAVAILABLE}
+
+    provider:
+      enabled: ${AI_PROVIDER_ENABLED:false}
+
+      groq:
+        base-url: ${GROQ_BASE_URL:https://api.groq.com/openai/v1}
+        api-key: ${GROQ_API_KEY:}
+        model: ${GROQ_MODEL:qwen/qwen3.8-27b}
+        temperature: ${GROQ_TEMPERATURE:0.4}
+        top-p: ${GROQ_TOP_P:0.8}
+        max-completion-tokens: ${GROQ_MAX_COMPLETION_TOKENS:2048}
+        reasoning-effort: ${GROQ_REASONING_EFFORT:none}
+        connect-timeout: ${GROQ_CONNECT_TIMEOUT:10s}
+        read-timeout: ${GROQ_READ_TIMEOUT:90s}
