@@ -14,10 +14,12 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 import java.util.UUID;
@@ -41,7 +43,7 @@ import static com.elca.elcaconnect.elderprofile.error.ElderValidationCode.VERSIO
 public class ElderProfileController {
     ElderProfileService elderProfileService;
 
-    @PostMapping
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @Operation(
             summary = "Tạo hồ sơ người lớn tuổi",
             description = """
@@ -50,9 +52,9 @@ public class ElderProfileController {
                     và có toàn quyền quản lý hồ sơ vừa tạo.
                     """
     )
-    public ResponseEntity<ApiResponse<ElderProfileResponse>> create(@Valid @RequestBody CreateElderProfileRequest request) {
-        ElderProfileResponse response = elderProfileService.create(request);
-
+    public ResponseEntity<ApiResponse<ElderProfileResponse>> create( @Valid @RequestPart("data") CreateElderProfileRequest request,
+                                                                     @RequestPart(value = "avatar", required = false) MultipartFile avatar) {
+        ElderProfileResponse response = elderProfileService.create(request, avatar);
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponse.success("Elder profile created successfully.", response));
     }
@@ -85,7 +87,7 @@ public class ElderProfileController {
         return ResponseEntity.ok(ApiResponse.success(response));
     }
 
-    @PatchMapping("/{elderProfileId}")
+    @PatchMapping(value = "/{elderProfileId}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @Operation(
             summary = "Cập nhật hồ sơ người lớn tuổi",
             description = """
@@ -96,8 +98,9 @@ public class ElderProfileController {
                     """
     )
     public ResponseEntity<ApiResponse<ElderProfileResponse>> update(@PathVariable UUID elderProfileId,
-                                                                    @Valid @RequestBody UpdateElderProfileRequest request) {
-        ElderProfileResponse response = elderProfileService.update(elderProfileId, request);
+                                                                    @Valid @RequestPart("data") UpdateElderProfileRequest request,
+                                                                    @RequestPart(value = "avatar", required = false) MultipartFile avatar) {
+        ElderProfileResponse response = elderProfileService.update(elderProfileId, request, avatar);
         return ResponseEntity.ok(ApiResponse.success("Elder profile updated successfully.", response));
     }
 

@@ -7,10 +7,12 @@ import com.elca.elcaconnect.elderprofile.enums.MobilityLevel;
 import com.elca.elcaconnect.elderprofile.error.ElderErrorCode;
 import com.elca.elcaconnect.elderprofile.model.ElderProfileDetails;
 import com.elca.elcaconnect.identity.entity.AppUser;
+import com.elca.elcaconnect.media.entity.MediaFile;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 import lombok.experimental.FieldDefaults;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
@@ -51,6 +53,13 @@ public class ElderProfile {
             foreignKey = @ForeignKey(name = "fk_elder_profile_created_by")
     )
     AppUser createdBy;
+
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "avatar_media_file_id",
+            foreignKey = @ForeignKey(name = "fk_elder_profile_avatar_media")
+    )
+    @Setter
+    MediaFile avatarMediaFile;
 
     @Column(name = "full_name", nullable = false, length = 150)
     String fullName;

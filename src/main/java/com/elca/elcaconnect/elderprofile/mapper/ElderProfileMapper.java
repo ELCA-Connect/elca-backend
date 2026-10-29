@@ -23,7 +23,9 @@ public interface ElderProfileMapper {
 
     @Mapping(target = "createdByUserId", source = "profile.createdBy.id")
     @Mapping(target = "currentUserRole", source = "currentUserRole")
-    ElderProfileResponse toResponse(ElderProfile profile, ElderMemberRole currentUserRole);
+    @Mapping(target = "avatarMediaFileId", source = "profile.avatarMediaFile.mediaFileId")
+    @Mapping(target = "avatarUrl", source = "avatarUrl")
+    ElderProfileResponse toResponse(ElderProfile profile, ElderMemberRole currentUserRole, String avatarUrl);
 
     @Mapping(target = "appUserId", source = "member.appUser.id")
     @Mapping(target = "email", source = "member.appUser.email")
