@@ -25,6 +25,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;
 
@@ -38,6 +39,8 @@ public class MedicationIntakeServiceImpl implements MedicationIntakeService {
 
     ElderProfileAccessService elderProfileAccessService;
     CurrentAppUserProvider currentAppUserProvider;
+
+    private static final Duration MAX_INTAKE_QUERY_RANGE = Duration.ofDays(31);
 
     @Override
     @Transactional(readOnly = true)
@@ -69,13 +72,35 @@ public class MedicationIntakeServiceImpl implements MedicationIntakeService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public Page<MedicationIntakeResponse> getIntakesByElderProfile(UUID elderProfileId, Instant from, Instant to, MedicationIntakeStatus status, Pageable pageable) {
+        validateIntakeRange(from, to);
+        AppUser currentUser = requireCurrentUser();
+        elderProfileAccessService.requireViewAccess(elderProfileId, currentUser.getId());
+
+        Page<MedicationIntake> intakePage;
+
+        if (status == null) {
+            intakePage = medicationIntakeRepository
+                    .findAllBySchedule_Medication_ElderProfile_IdAndScheduledAtGreaterThanEqualAndScheduledAtLessThanOrderByScheduledAtAsc(
+                            elderProfileId, from, to, pageable);
+        } else {
+            intakePage = medicationIntakeRepository
+                    .findAllBySchedule_Medication_ElderProfile_IdAndScheduledAtGreaterThanEqualAndScheduledAtLessThanAndStatusOrderByScheduledAtAsc(
+                            elderProfileId, from, to, status, pageable);
+        }
+
+        return intakePage.map(medicationIntakeMapper::toResponse);
+    }
+
+    @Override
     @Transactional
     public MedicationIntakeResponse markIntakeTaken(UUID intakeId, MedicationMarkTakenRequest request) {
         AppUser currentUser = requireCurrentUser();
 
         MedicationIntake intake = requireIntake(intakeId);
         requireEditAccess(intake, currentUser);
-        validatePending(intake);
+        validateResolvable(intake);
 
         Instant resolvedAt = Instant.now();
         Instant takenAt = request.takenAt() != null
@@ -103,7 +128,7 @@ public class MedicationIntakeServiceImpl implements MedicationIntakeService {
         MedicationIntake intake = requireIntake(intakeId);
 
         requireEditAccess(intake, currentUser);
-        validatePending(intake);
+        validateResolvable(intake);
         Instant resolvedAt = Instant.now();
 
         intake.setStatus(MedicationIntakeStatus.SKIPPED);
@@ -148,15 +173,32 @@ public class MedicationIntakeServiceImpl implements MedicationIntakeService {
                 .getId();
     }
 
-    private void validatePending(MedicationIntake intake) {
-        if (intake.getStatus() != MedicationIntakeStatus.PENDING) {
-            throw new BusinessException(MedicationIntakeErrorCode.MEDICATION_INTAKE_NOT_PENDING);
+    private void validateResolvable(MedicationIntake intake) {
+        MedicationIntakeStatus status = intake.getStatus();
+
+        boolean resolvable = status == MedicationIntakeStatus.PENDING
+                || status == MedicationIntakeStatus.MISSED;
+
+        if (!resolvable) {
+            throw new BusinessException(MedicationIntakeErrorCode.MEDICATION_INTAKE_NOT_RESOLVABLE);
         }
     }
 
     private void validateTakenAt(Instant takenAt, Instant currentTime) {
         if (takenAt.isAfter(currentTime)) {
             throw new BusinessException(MedicationIntakeErrorCode.MEDICATION_INTAKE_TAKEN_AT_INVALID);
+        }
+    }
+
+    private void validateIntakeRange(Instant from, Instant to) {
+        if (from == null || to == null || !from.isBefore(to)) {
+            throw new BusinessException(MedicationIntakeErrorCode.MEDICATION_INTAKE_RANGE_INVALID);
+        }
+
+        Duration requestedRange = Duration.between(from, to);
+
+        if (requestedRange.compareTo(MAX_INTAKE_QUERY_RANGE) > 0) {
+            throw new BusinessException(MedicationIntakeErrorCode.MEDICATION_INTAKE_RANGE_TOO_LARGE);
         }
     }
 

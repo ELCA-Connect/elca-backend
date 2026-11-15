@@ -11,9 +11,13 @@ import org.springframework.http.HttpStatus;
 public enum MedicationIntakeErrorCode implements ErrorCode {
     MEDICATION_INTAKE_NOT_FOUND("MEDICATION_INTAKE_NOT_FOUND", "Medication intake was not found.", HttpStatus.NOT_FOUND),
 
-    MEDICATION_INTAKE_NOT_PENDING("MEDICATION_INTAKE_NOT_PENDING", "Only a pending medication intake can be updated.", HttpStatus.CONFLICT),
+    MEDICATION_INTAKE_NOT_RESOLVABLE("MEDICATION_INTAKE_NOT_RESOLVABLE", "Only a pending or missed medication intake can be marked as taken or skipped.", HttpStatus.CONFLICT),
 
-    MEDICATION_INTAKE_TAKEN_AT_INVALID("MEDICATION_INTAKE_TAKEN_AT_INVALID", "The medication taken time is invalid.", HttpStatus.BAD_REQUEST);
+    MEDICATION_INTAKE_TAKEN_AT_INVALID("MEDICATION_INTAKE_TAKEN_AT_INVALID", "The medication taken time is invalid.", HttpStatus.BAD_REQUEST),
+
+    MEDICATION_INTAKE_RANGE_INVALID("MEDICATION_INTAKE_RANGE_INVALID", "The medication intake time range is invalid.", HttpStatus.BAD_REQUEST),
+
+    MEDICATION_INTAKE_RANGE_TOO_LARGE("MEDICATION_INTAKE_RANGE_TOO_LARGE", "The medication intake time range must not exceed 31 days.", HttpStatus.BAD_REQUEST);
 
     String code;
     String defaultMessage;

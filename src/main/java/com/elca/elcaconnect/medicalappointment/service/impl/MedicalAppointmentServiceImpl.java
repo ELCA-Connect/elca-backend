@@ -102,6 +102,7 @@ public class MedicalAppointmentServiceImpl implements MedicalAppointmentService 
     }
 
     @Override
+    @Transactional
     public MedicalAppointmentResponse updateAppointment(UUID appointmentId, MedicalAppointmentUpdateRequest request) {
         AppUser currentUser = requireCurrentUser();
         MedicalAppointment appointment = requireAppointmentForUpdate(appointmentId);
@@ -140,6 +141,7 @@ public class MedicalAppointmentServiceImpl implements MedicalAppointmentService 
     }
 
     @Override
+    @Transactional
     public MedicalAppointmentResponse completeAppointment(UUID appointmentId) {
         AppUser currentUser = requireCurrentUser();
         MedicalAppointment appointment = requireAppointmentForUpdate(appointmentId);
@@ -158,6 +160,7 @@ public class MedicalAppointmentServiceImpl implements MedicalAppointmentService 
     }
 
     @Override
+    @Transactional
     public MedicalAppointmentResponse cancelAppointment(UUID appointmentId, MedicalAppointmentCancelRequest request) {
         AppUser currentUser = requireCurrentUser();
         MedicalAppointment appointment = requireAppointmentForUpdate(appointmentId);

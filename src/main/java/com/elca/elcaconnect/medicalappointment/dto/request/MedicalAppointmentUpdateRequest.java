@@ -28,7 +28,7 @@ public record MedicalAppointmentUpdateRequest(
         String facilityAddress,
 
         @Size(max = 20, message = FACILITY_PHONE_TOO_LONG)
-        @Pattern(regexp = "^\\+?[0-9]{8,15}$", message = FACILITY_PHONE_INVALID)
+        @Pattern(regexp = "^(?:\\s*|\\+?[0-9]{8,15})$", message = FACILITY_PHONE_INVALID)
         String facilityPhone,
 
         @Future(message = APPOINTMENT_AT_MUST_BE_FUTURE)

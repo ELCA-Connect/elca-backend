@@ -61,4 +61,23 @@ public interface MedicationIntakeRepository extends JpaRepository<MedicationInta
         WHERE intake.intakeId = :intakeId
         """)
     Optional<MedicationIntake> findByIdForReminderProcessing(@Param("intakeId") UUID intakeId);
+
+    @EntityGraph(attributePaths = {"schedule", "schedule.medication", "schedule.medication.elderProfile", "resolvedBy"})
+    Page<MedicationIntake>
+    findAllBySchedule_Medication_ElderProfile_IdAndScheduledAtGreaterThanEqualAndScheduledAtLessThanOrderByScheduledAtAsc(
+            UUID elderProfileId,
+            Instant from,
+            Instant to,
+            Pageable pageable
+    );
+
+    @EntityGraph(attributePaths = {"schedule", "schedule.medication", "schedule.medication.elderProfile", "resolvedBy"})
+    Page<MedicationIntake>
+    findAllBySchedule_Medication_ElderProfile_IdAndScheduledAtGreaterThanEqualAndScheduledAtLessThanAndStatusOrderByScheduledAtAsc(
+            UUID elderProfileId,
+            Instant from,
+            Instant to,
+            MedicationIntakeStatus status,
+            Pageable pageable
+    );
 }
