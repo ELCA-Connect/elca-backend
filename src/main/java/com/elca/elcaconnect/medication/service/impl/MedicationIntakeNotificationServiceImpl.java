@@ -20,7 +20,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
+import java.time.DateTimeException;
 import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -32,6 +36,10 @@ import java.util.UUID;
 public class MedicationIntakeNotificationServiceImpl implements MedicationIntakeNotificationService {
     MedicationIntakeRepository intakeRepository;
     NotificationCreationService notificationCreationService;
+
+    private static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("HH:mm");
+
+    private static final int MAX_NOTIFICATION_TITLE_LENGTH = 200;
 
     @Override
     @Transactional(readOnly = true)
@@ -75,9 +83,6 @@ public class MedicationIntakeNotificationServiceImpl implements MedicationIntake
 
         MedicationSchedule schedule = intake.getSchedule();
         Medication medication = schedule.getMedication();
-
-        UUID scheduleId = schedule.getScheduleId();
-        UUID medicationId = medication.getMedicationId();
         UUID elderProfileId = medication.getElderProfile().getId();
 
         /*
@@ -90,13 +95,7 @@ public class MedicationIntakeNotificationServiceImpl implements MedicationIntake
                         + ":"
                         + scheduledAt.toEpochMilli();
 
-        Map<String, Object> data = buildNotificationData(
-                        intakeId,
-                        scheduleId,
-                        medicationId,
-                        elderProfileId,
-                        scheduledAt
-                );
+        Map<String, Object> data = buildNotificationData(intake, schedule, medication);
 
         CreateNotificationCommand command = new CreateNotificationCommand(
                         elderProfileId,
@@ -105,8 +104,8 @@ public class MedicationIntakeNotificationServiceImpl implements MedicationIntake
                         NotificationSourceType.MEDICATION_INTAKE,
                         intakeId,
                         deduplicationKey,
-                        "Medication reminder",
-                        "It is time to take the scheduled medication.",
+                        buildNotificationTitle(medication),
+                        buildNotificationBody(intake, medication),
                         data,
                         currentTime
                 );
@@ -123,17 +122,82 @@ public class MedicationIntakeNotificationServiceImpl implements MedicationIntake
         return MedicationIntakeReminderOutcome.TRIGGERED;
     }
 
-    private Map<String, Object> buildNotificationData(UUID intakeId, UUID scheduleId, UUID medicationId,
-                                                      UUID elderProfileId, Instant scheduledAt) {
+    private Map<String, Object> buildNotificationData(MedicationIntake intake, MedicationSchedule schedule,
+                                                      Medication medication) {
         Map<String, Object> data = new LinkedHashMap<>();
 
-        data.put("intakeId", intakeId.toString());
-        data.put("scheduleId", scheduleId.toString());
-        data.put("medicationId", medicationId.toString());
-        data.put("elderProfileId", elderProfileId.toString());
-        data.put("scheduledAt", scheduledAt.toString());
+        data.put("intakeId", intake.getIntakeId().toString());
+        data.put("scheduleId", schedule.getScheduleId().toString());
+        data.put("medicationId", medication.getMedicationId().toString());
+        data.put("elderProfileId", medication.getElderProfile().getId().toString());
+        data.put("scheduledAt", intake.getScheduledAt().toString());
+        data.put("medicationName", medication.getName());
+        data.put("elderName", medication.getElderProfile().getFullName());
+        data.put("doseAmount", formatDecimal(intake.getDoseAmount()));
+        data.put("doseUnit", intake.getDoseUnit());
+        data.put("zoneId", intake.getZoneId());
         data.put("screen", "MEDICATION_INTAKE_DETAIL");
 
         return data;
     }
+
+    private String buildNotificationTitle(Medication medication) {
+        StringBuilder title = new StringBuilder()
+                .append("Đến giờ uống ")
+                .append(medication.getName().strip());
+
+        if (medication.getStrengthValue() != null && medication.getStrengthUnit() != null
+                && !medication.getStrengthUnit().isBlank()) {
+
+            title.append(" ")
+                    .append(formatDecimal(medication.getStrengthValue()))
+                    .append(" ")
+                    .append(medication.getStrengthUnit().strip());
+        }
+
+        return truncateTitle(title.toString());
+    }
+
+    private String buildNotificationBody(MedicationIntake intake, Medication medication) {
+        String elderName = medication
+                .getElderProfile()
+                .getFullName()
+                .strip();
+
+        String localTime = formatScheduledTime(intake.getScheduledAt(), intake.getZoneId());
+
+        return elderName
+                + " · "
+                + formatDecimal(intake.getDoseAmount())
+                + " "
+                + intake.getDoseUnit().strip()
+                + " lúc "
+                + localTime;
+    }
+
+    private String formatScheduledTime(Instant scheduledAt, String zoneId) {
+        try {
+            ZoneId resolvedZoneId = ZoneId.of(zoneId);
+            return TIME_FORMATTER.format(scheduledAt.atZone(resolvedZoneId));
+
+        } catch (DateTimeException exception) {
+            return TIME_FORMATTER.format(scheduledAt.atZone(ZoneId.of("UTC"))) + " UTC";
+        }
+    }
+
+    private String truncateTitle(String title) {
+        if (title.length() <= MAX_NOTIFICATION_TITLE_LENGTH) {
+            return title;
+        }
+
+        return title.substring(0, MAX_NOTIFICATION_TITLE_LENGTH);
+    }
+
+    private String formatDecimal(BigDecimal value) {
+        return value.stripTrailingZeros().toPlainString();
+    }
+
+
+
+
 }

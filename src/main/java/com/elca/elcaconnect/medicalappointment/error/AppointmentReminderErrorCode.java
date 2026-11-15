@@ -14,7 +14,9 @@ public enum AppointmentReminderErrorCode implements ErrorCode {
 
     APPOINTMENT_REMINDER_TIME_MUST_BE_FUTURE("APPOINTMENT_REMINDER_TIME_MUST_BE_FUTURE", "Appointment reminder time must be in the future.", HttpStatus.BAD_REQUEST),
 
-    APPOINTMENT_REMINDER_MODIFICATION_NOT_ALLOWED("APPOINTMENT_REMINDER_MODIFICATION_NOT_ALLOWED", "Reminders can only be modified for scheduled appointments.", HttpStatus.CONFLICT);
+    APPOINTMENT_REMINDER_MODIFICATION_NOT_ALLOWED("APPOINTMENT_REMINDER_MODIFICATION_NOT_ALLOWED", "Reminders can only be modified for scheduled appointments.", HttpStatus.CONFLICT),
+
+    APPOINTMENT_REMINDER_NO_FUTURE_OFFSETS("APPOINTMENT_REMINDER_NO_FUTURE_OFFSETS", "All appointment reminder times are in the past.", HttpStatus.BAD_REQUEST);
 
     private final String code;
     private final String defaultMessage;

@@ -18,17 +18,9 @@ public enum AiChatErrorCode implements ErrorCode {
 
     AI_MESSAGE_PROCESSING_CONFLICT("AI_MESSAGE_PROCESSING_CONFLICT", "The AI message is no longer being processed", HttpStatus.CONFLICT),
 
-    AI_GUEST_CONVERSATION_NOT_ALLOWED(
-            "AI_GUEST_CONVERSATION_NOT_ALLOWED",
-            "Guest chat cannot continue a saved conversation",
-            HttpStatus.BAD_REQUEST
-    ),
+    AI_GUEST_CONVERSATION_NOT_ALLOWED("AI_GUEST_CONVERSATION_NOT_ALLOWED", "Guest chat cannot continue a saved conversation", HttpStatus.BAD_REQUEST),
 
-    AI_ATTACHMENT_READ_FAILED(
-            "AI_ATTACHMENT_READ_FAILED",
-            "The image could not be read",
-            HttpStatus.BAD_REQUEST
-    ),
+    AI_ATTACHMENT_READ_FAILED("AI_ATTACHMENT_READ_FAILED", "The image could not be read", HttpStatus.BAD_REQUEST),
 
     AI_PROVIDER_UNAVAILABLE("AI_PROVIDER_UNAVAILABLE", "The AI service is temporarily unavailable", HttpStatus.SERVICE_UNAVAILABLE),
 

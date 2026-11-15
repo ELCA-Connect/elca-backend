@@ -18,4 +18,7 @@ public interface MedicationIntakeService {
     MedicationIntakeResponse markIntakeTaken(UUID intakeId, MedicationMarkTakenRequest request);
 
     MedicationIntakeResponse skipIntake(UUID intakeId, MedicationSkipIntakeRequest request);
+
+    Page<MedicationIntakeResponse> getIntakesByElderProfile(UUID elderProfileId, Instant from, Instant to,
+                                                            MedicationIntakeStatus status, Pageable pageable);
 }

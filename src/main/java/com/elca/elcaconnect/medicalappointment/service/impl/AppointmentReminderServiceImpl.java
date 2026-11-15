@@ -75,7 +75,23 @@ public class AppointmentReminderServiceImpl implements AppointmentReminderServic
         validateAppointmentModifiable(appointment);
         LinkedHashSet<Integer> requestedOffsets = validateAndNormalizeOffsets(request.offsetMinutes());
         Instant currentTime = Instant.now();
-        List<AppointmentReminder> existingReminders = reminderRepository.findAllByAppointment_AppointmentIdOrderByOffsetMinutesDesc(appointmentId);
+
+        LinkedHashMap<Integer, Instant> futureReminders = new LinkedHashMap<>();
+
+        for (Integer offsetMinutes : requestedOffsets) {
+            Instant remindAt = calculateRemindAt(appointment, offsetMinutes);
+
+            if (remindAt.isAfter(currentTime)) {
+                futureReminders.put(offsetMinutes, remindAt);
+            }
+        }
+
+        if (futureReminders.isEmpty()) {
+            throw new BusinessException(AppointmentReminderErrorCode.APPOINTMENT_REMINDER_NO_FUTURE_OFFSETS);
+        }
+
+        List<AppointmentReminder> existingReminders = reminderRepository
+                .findAllByAppointment_AppointmentIdOrderByOffsetMinutesDesc(appointmentId);
 
         Map<Integer, AppointmentReminder> existingByOffset = existingReminders.stream()
                         .collect(Collectors.toMap(AppointmentReminder::getOffsetMinutes, Function.identity()));
@@ -84,8 +100,7 @@ public class AppointmentReminderServiceImpl implements AppointmentReminderServic
         List<AppointmentReminder> selectedReminders = new ArrayList<>();
 
         for (AppointmentReminder existingReminder : existingReminders) {
-
-            boolean stillSelected = requestedOffsets.contains(existingReminder.getOffsetMinutes());
+            boolean stillSelected = futureReminders.containsKey(existingReminder.getOffsetMinutes());
 
             if (!stillSelected && existingReminder.getStatus() == AppointmentReminderStatus.PENDING) {
                 cancelReminder(existingReminder, currentTime);
@@ -93,20 +108,26 @@ public class AppointmentReminderServiceImpl implements AppointmentReminderServic
             }
         }
 
-        for (Integer offsetMinutes : requestedOffsets) {
+        for (Map.Entry<Integer, Instant> entry :
+                futureReminders.entrySet()) {
+
+            Integer offsetMinutes = entry.getKey();
+            Instant remindAt = entry.getValue();
+
             AppointmentReminder existingReminder = existingByOffset.get(offsetMinutes);
 
             if (existingReminder == null) {
-                AppointmentReminder newReminder = createReminder(appointment, offsetMinutes, currentTime);
+                AppointmentReminder newReminder = createReminder(appointment, offsetMinutes, remindAt);
                 remindersToSave.add(newReminder);
                 selectedReminders.add(newReminder);
                 continue;
             }
 
-            configureExistingReminder(existingReminder, appointment, currentTime);
+            configureExistingReminder(existingReminder, remindAt);
             remindersToSave.add(existingReminder);
             selectedReminders.add(existingReminder);
         }
+
         reminderRepository.saveAllAndFlush(remindersToSave);
         selectedReminders.sort(Comparator.comparing(AppointmentReminder::getOffsetMinutes).reversed());
 
@@ -136,31 +157,26 @@ public class AppointmentReminderServiceImpl implements AppointmentReminderServic
         reminderRepository.saveAllAndFlush(pendingReminders);
     }
 
-    private AppointmentReminder createReminder(MedicalAppointment appointment, Integer offsetMinutes, Instant currentTime) {
-        Instant remindAt = calculateRemindAt(appointment, offsetMinutes);
-        validateFutureRemindAt(remindAt, currentTime);
-
+    private AppointmentReminder createReminder(MedicalAppointment appointment, Integer offsetMinutes, Instant remindAt) {
         AppointmentReminder reminder = reminderMapper.toEntity(offsetMinutes);
         reminder.setAppointment(appointment);
         reminder.setRemindAt(remindAt);
         reminder.setStatus(AppointmentReminderStatus.PENDING);
         reminder.setTriggeredAt(null);
         reminder.setCancelledAt(null);
+
         return reminder;
     }
 
-    private void configureExistingReminder(AppointmentReminder reminder, MedicalAppointment appointment, Instant currentTime) {
-        Instant calculatedRemindAt = calculateRemindAt(appointment, reminder.getOffsetMinutes());
-
+    private void configureExistingReminder(AppointmentReminder reminder, Instant newRemindAt) {
         boolean alreadyTriggeredForSameTime = reminder.getStatus() == AppointmentReminderStatus.TRIGGERED
-                        && Objects.equals(reminder.getRemindAt(), calculatedRemindAt);
+                        && Objects.equals(reminder.getRemindAt(), newRemindAt);
 
         if (alreadyTriggeredForSameTime) {
             return;
         }
 
-        validateFutureRemindAt(calculatedRemindAt, currentTime);
-        reminder.setRemindAt(calculatedRemindAt);
+        reminder.setRemindAt(newRemindAt);
         reminder.setStatus(AppointmentReminderStatus.PENDING);
         reminder.setTriggeredAt(null);
         reminder.setCancelledAt(null);
@@ -175,12 +191,6 @@ public class AppointmentReminderServiceImpl implements AppointmentReminderServic
     private Instant calculateRemindAt(MedicalAppointment appointment, Integer offsetMinutes) {
         return appointment.getAppointmentAt()
                 .minus(offsetMinutes.longValue(), ChronoUnit.MINUTES);
-    }
-
-    private void validateFutureRemindAt(Instant remindAt, Instant currentTime) {
-        if (!remindAt.isAfter(currentTime)) {
-            throw new BusinessException(AppointmentReminderErrorCode.APPOINTMENT_REMINDER_TIME_MUST_BE_FUTURE);
-        }
     }
 
     private LinkedHashSet<Integer> validateAndNormalizeOffsets(List<Integer> offsets) {

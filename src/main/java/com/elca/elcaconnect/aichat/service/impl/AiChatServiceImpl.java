@@ -169,11 +169,7 @@ public class AiChatServiceImpl implements AiChatService {
         saveConversation(conversation);
     }
 
-    private AiChatResponse guestChat(
-            AiChatRequest request,
-            String message,
-            List<MultipartFile> images
-    ) {
+    private AiChatResponse guestChat(AiChatRequest request, String message, List<MultipartFile> images) {
         if (request.conversationId() != null) {
             throw new BusinessException(AiChatErrorCode.AI_GUEST_CONVERSATION_NOT_ALLOWED);
         }
@@ -182,20 +178,10 @@ public class AiChatServiceImpl implements AiChatService {
         AiProviderRequest providerRequest = promptBuilder.buildGuest(message, inlineImages);
         AiProviderResponse providerResponse = callProvider(providerRequest);
 
-        return new AiChatResponse(
-                null,
-                cleanAnswer(providerResponse.content()),
-                List.of(),
-                false
-        );
+        return new AiChatResponse(null, cleanAnswer(providerResponse.content()), List.of(), false);
     }
 
-    private AiChatResponse authenticatedChat(
-            AiChatRequest request,
-            String message,
-            List<MultipartFile> images,
-            AppUser currentUser
-    ) {
+    private AiChatResponse authenticatedChat(AiChatRequest request, String message, List<MultipartFile> images, AppUser currentUser) {
         AuthenticatedExchange exchange = transactionTemplate.execute(status ->
                 startAuthenticatedExchange(request, message, images, currentUser)
         );
