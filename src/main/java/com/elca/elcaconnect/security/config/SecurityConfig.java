@@ -6,6 +6,9 @@ import com.elca.elcaconnect.config.SecurityProperties;
 import com.elca.elcaconnect.security.handler.RestAccessDeniedHandler;
 import com.elca.elcaconnect.security.handler.RestAuthenticationEntryPoint;
 import com.elca.elcaconnect.security.jwt.KeycloakJwtAuthenticationConverter;
+import com.elca.elcaconnect.wearable.security.WearableAuthenticationFailureWriter;
+import com.elca.elcaconnect.wearable.security.WearableDeviceAuthenticationFilter;
+import com.elca.elcaconnect.wearable.security.WearableDeviceAuthenticator;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -19,6 +22,7 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
@@ -37,6 +41,8 @@ public class SecurityConfig {
     RestAccessDeniedHandler accessDeniedHandler;
     KeycloakJwtAuthenticationConverter jwtAuthenticationConverter;
     CorsProperties corsProperties;
+    WearableDeviceAuthenticator wearableDeviceAuthenticator;
+    WearableAuthenticationFailureWriter wearableFailureWriter;
 
     private static final String[] PUBLIC_ENDPOINTS_SWAGGER = {
             "/v3/api-docs",
@@ -47,9 +53,13 @@ public class SecurityConfig {
     };
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http, WearableDeviceAuthenticator wearableDeviceAuthenticator,
+                                                   WearableAuthenticationFailureWriter wearableFailureWriter) throws Exception {
+
+        WearableDeviceAuthenticationFilter wearableFilter = new WearableDeviceAuthenticationFilter(wearableDeviceAuthenticator, wearableFailureWriter);
         http
                 .csrf(AbstractHttpConfigurer::disable)
+                .addFilterBefore(wearableFilter, BearerTokenAuthenticationFilter.class)
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
 
                 .sessionManagement(session -> session
@@ -57,7 +67,7 @@ public class SecurityConfig {
 
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-
+                        .requestMatchers("/api/v1/device/**").hasRole("DEVICE")
                         .requestMatchers("/actuator/health", "/actuator/health/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/ai/chat").permitAll()
                         .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")

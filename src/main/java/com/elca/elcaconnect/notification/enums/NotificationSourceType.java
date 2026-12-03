@@ -6,5 +6,6 @@ public enum NotificationSourceType {
     FALL_EVENT,
     SOS_EVENT,
     DEVICE_EVENT,
+    EMERGENCY_ALERT,
     SYSTEM
 }

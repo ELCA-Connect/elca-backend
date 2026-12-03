@@ -6,5 +6,6 @@ public enum NotificationType {
     FALL_ALERT,
     SOS_ALERT,
     DEVICE_STATUS,
+    EMERGENCY_ALERT,
     SYSTEM
 }
