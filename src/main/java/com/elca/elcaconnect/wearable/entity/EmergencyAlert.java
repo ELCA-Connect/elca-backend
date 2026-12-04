@@ -1,6 +1,7 @@
 package com.elca.elcaconnect.wearable.entity;
 
 import com.elca.elcaconnect.elderprofile.entity.ElderProfile;
+import com.elca.elcaconnect.identity.entity.AppUser;
 import com.elca.elcaconnect.wearable.enums.EmergencyAlertStatus;
 import com.elca.elcaconnect.wearable.enums.EmergencyAlertType;
 import jakarta.persistence.*;
@@ -97,4 +98,54 @@ public class EmergencyAlert {
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     Instant createdAt;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "acknowledged_by_user_id")
+    AppUser acknowledgedBy;
+
+    @Column(name = "acknowledged_at")
+    Instant acknowledgedAt;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "closed_by_user_id")
+    AppUser closedBy;
+
+    @Column(name = "closed_at")
+    Instant closedAt;
+
+    @Column(name = "resolution_note", length = 1000)
+    String resolutionNote;
+
+
+    public void acknowledge(AppUser currentUser, Instant acknowledgedAt) {
+        this.status = EmergencyAlertStatus.ACKNOWLEDGED;
+        this.acknowledgedBy = currentUser;
+        this.acknowledgedAt = acknowledgedAt;
+
+        this.closedBy = null;
+        this.closedAt = null;
+        this.resolutionNote = null;
+    }
+
+    public void resolve(
+            AppUser currentUser,
+            Instant closedAt,
+            String resolutionNote
+    ) {
+        this.status = EmergencyAlertStatus.RESOLVED;
+        this.closedBy = currentUser;
+        this.closedAt = closedAt;
+        this.resolutionNote = resolutionNote;
+    }
+
+    public void dismiss(
+            AppUser currentUser,
+            Instant closedAt,
+            String resolutionNote
+    ) {
+        this.status = EmergencyAlertStatus.DISMISSED;
+        this.closedBy = currentUser;
+        this.closedAt = closedAt;
+        this.resolutionNote = resolutionNote;
+    }
 }
