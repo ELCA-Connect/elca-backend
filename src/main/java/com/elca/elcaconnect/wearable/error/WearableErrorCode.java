@@ -79,6 +79,23 @@ public enum WearableErrorCode implements ErrorCode {
             "EMERGENCY_ALERT_REASON_INVALID",
             "Lý do cảnh báo không phù hợp với loại sự kiện.",
             HttpStatus.BAD_REQUEST
+    ),
+    EMERGENCY_ALERT_NOT_FOUND(
+            "EMERGENCY_ALERT_NOT_FOUND",
+            "Không tìm thấy cảnh báo khẩn cấp.",
+            HttpStatus.NOT_FOUND
+    ),
+
+    EMERGENCY_ALERT_STATUS_CHANGE_NOT_ALLOWED(
+            "EMERGENCY_ALERT_STATUS_CHANGE_NOT_ALLOWED",
+            "Không thể thay đổi trạng thái cảnh báo khẩn cấp.",
+            HttpStatus.CONFLICT
+    ),
+
+    EMERGENCY_ALERT_ALREADY_CLOSED(
+            "EMERGENCY_ALERT_ALREADY_CLOSED",
+            "Cảnh báo khẩn cấp đã được đóng.",
+            HttpStatus.CONFLICT
     );
 
     private final String code;

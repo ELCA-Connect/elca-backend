@@ -10,5 +10,7 @@ public interface EmergencyAlertMapper {
 
     @Mapping(target = "deviceId", source = "device.deviceId")
     @Mapping(target = "elderProfileId", source = "elderProfile.id")
+    @Mapping(target = "acknowledgedByUserId", source = "acknowledgedBy.id")
+    @Mapping(target = "closedByUserId", source = "closedBy.id")
     EmergencyAlertResponse toResponse(EmergencyAlert alert);
 }

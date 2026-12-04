@@ -1,13 +1,18 @@
 package com.elca.elcaconnect.wearable.service.impl;
 
 import com.elca.elcaconnect.common.exception.BusinessException;
+import com.elca.elcaconnect.elderprofile.service.ElderProfileAccessService;
+import com.elca.elcaconnect.identity.currentuser.CurrentAppUserProvider;
+import com.elca.elcaconnect.identity.entity.AppUser;
 import com.elca.elcaconnect.notification.enums.NotificationSeverity;
 import com.elca.elcaconnect.notification.enums.NotificationSourceType;
 import com.elca.elcaconnect.notification.enums.NotificationType;
 import com.elca.elcaconnect.notification.service.NotificationCreationService;
 import com.elca.elcaconnect.notification.service.command.CreateNotificationCommand;
 import com.elca.elcaconnect.wearable.currentdevice.CurrentWearableDeviceProvider;
+import com.elca.elcaconnect.wearable.dto.request.EmergencyAlertDismissRequest;
 import com.elca.elcaconnect.wearable.dto.request.EmergencyAlertIngestionRequest;
+import com.elca.elcaconnect.wearable.dto.request.EmergencyAlertResolveRequest;
 import com.elca.elcaconnect.wearable.dto.response.EmergencyAlertResponse;
 import com.elca.elcaconnect.wearable.entity.EmergencyAlert;
 import com.elca.elcaconnect.wearable.entity.WearableDevice;
@@ -18,11 +23,14 @@ import com.elca.elcaconnect.wearable.error.WearableErrorCode;
 import com.elca.elcaconnect.wearable.mapper.EmergencyAlertMapper;
 import com.elca.elcaconnect.wearable.repository.EmergencyAlertRepository;
 import com.elca.elcaconnect.wearable.repository.WearableDeviceRepository;
+import com.elca.elcaconnect.wearable.repository.specification.EmergencyAlertSpecification;
 import com.elca.elcaconnect.wearable.security.WearableDevicePrincipal;
 import com.elca.elcaconnect.wearable.service.EmergencyAlertService;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -42,6 +50,9 @@ public class EmergencyAlertServiceImpl implements EmergencyAlertService {
 
     CurrentWearableDeviceProvider currentDeviceProvider;
     NotificationCreationService notificationCreationService;
+
+    ElderProfileAccessService elderProfileAccessService;
+    CurrentAppUserProvider currentAppUserProvider;
 
     @Override
     @Transactional
@@ -87,6 +98,87 @@ public class EmergencyAlertServiceImpl implements EmergencyAlertService {
         CreateNotificationCommand command = buildNotificationCommand(savedAlert, receivedAt);
 
         notificationCreationService.createForElder(command);
+        return alertMapper.toResponse(savedAlert);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<EmergencyAlertResponse> getAlerts(UUID elderProfileId, EmergencyAlertStatus status, EmergencyAlertType eventType, Pageable pageable) {
+        AppUser currentUser = requireCurrentUser();
+        elderProfileAccessService.requireViewAccess(elderProfileId, currentUser.getId());
+        return alertRepository.findAll(EmergencyAlertSpecification.byFilters(elderProfileId, status, eventType), pageable)
+                .map(alertMapper::toResponse);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public EmergencyAlertResponse getAlertById(UUID elderProfileId, UUID alertId) {
+        AppUser currentUser = requireCurrentUser();
+        elderProfileAccessService.requireViewAccess(elderProfileId, currentUser.getId());
+        EmergencyAlert alert = requireAlert(elderProfileId, alertId);
+        return alertMapper.toResponse(alert);
+    }
+
+    @Override
+    @Transactional
+    public EmergencyAlertResponse acknowledgeAlert(UUID elderProfileId, UUID alertId) {
+        AppUser currentUser = requireCurrentUser();
+
+        elderProfileAccessService.requireEditAccess(elderProfileId, currentUser.getId());
+
+        EmergencyAlert alert = requireAlertForUpdate(elderProfileId, alertId);
+
+        if (alert.getStatus() == EmergencyAlertStatus.ACKNOWLEDGED) {
+            return alertMapper.toResponse(alert);
+        }
+
+        validateAlertNotClosed(alert);
+
+        if (alert.getStatus() != EmergencyAlertStatus.ACTIVE) {
+            throw new BusinessException(WearableErrorCode.EMERGENCY_ALERT_STATUS_CHANGE_NOT_ALLOWED);
+        }
+
+        alert.acknowledge(currentUser, Instant.now());
+        EmergencyAlert savedAlert = alertRepository.saveAndFlush(alert);
+        return alertMapper.toResponse(savedAlert);
+    }
+
+    @Override
+    @Transactional
+    public EmergencyAlertResponse resolveAlert(UUID elderProfileId, UUID alertId, EmergencyAlertResolveRequest request) {
+        AppUser currentUser = requireCurrentUser();
+        elderProfileAccessService.requireEditAccess(elderProfileId, currentUser.getId());
+        EmergencyAlert alert = requireAlertForUpdate(elderProfileId,alertId);
+
+        if (alert.getStatus() == EmergencyAlertStatus.RESOLVED) {
+            return alertMapper.toResponse(alert);
+        }
+
+        validateAlertNotClosed(alert);
+        validateClosableStatus(alert);
+
+        alert.resolve(currentUser, Instant.now(), stripToNull(request.resolutionNote()));
+        EmergencyAlert savedAlert = alertRepository.saveAndFlush(alert);
+        return alertMapper.toResponse(savedAlert);
+    }
+
+    @Override
+    @Transactional
+    public EmergencyAlertResponse dismissAlert(UUID elderProfileId, UUID alertId, EmergencyAlertDismissRequest request) {
+        AppUser currentUser = requireCurrentUser();
+        elderProfileAccessService.requireEditAccess(elderProfileId, currentUser.getId());
+
+        EmergencyAlert alert = requireAlertForUpdate(elderProfileId, alertId);
+
+        if (alert.getStatus() == EmergencyAlertStatus.DISMISSED) {
+            return alertMapper.toResponse(alert);
+        }
+
+        validateAlertNotClosed(alert);
+        validateClosableStatus(alert);
+
+        alert.dismiss(currentUser, Instant.now(), request.reason().strip());
+        EmergencyAlert savedAlert = alertRepository.saveAndFlush(alert);
         return alertMapper.toResponse(savedAlert);
     }
 
@@ -234,5 +326,69 @@ public class EmergencyAlertServiceImpl implements EmergencyAlertService {
         }
 
         return data;
+    }
+
+    private AppUser requireCurrentUser() {
+        return currentAppUserProvider.requireCurrentAppUser();
+    }
+
+    private EmergencyAlert requireAlert(
+            UUID elderProfileId,
+            UUID alertId
+    ) {
+        return alertRepository
+                .findByAlertIdAndElderProfile_Id(
+                        alertId,
+                        elderProfileId
+                )
+                .orElseThrow(() -> new BusinessException(
+                        WearableErrorCode.EMERGENCY_ALERT_NOT_FOUND
+                ));
+    }
+
+    private EmergencyAlert requireAlertForUpdate(
+            UUID elderProfileId,
+            UUID alertId
+    ) {
+        return alertRepository
+                .findByIdForStatusUpdate(
+                        elderProfileId,
+                        alertId
+                )
+                .orElseThrow(() -> new BusinessException(
+                        WearableErrorCode.EMERGENCY_ALERT_NOT_FOUND
+                ));
+    }
+
+    private void validateAlertNotClosed(EmergencyAlert alert) {
+        if (alert.getStatus() == EmergencyAlertStatus.RESOLVED
+                || alert.getStatus() == EmergencyAlertStatus.DISMISSED) {
+
+            throw new BusinessException(
+                    WearableErrorCode.EMERGENCY_ALERT_ALREADY_CLOSED
+            );
+        }
+    }
+
+    private void validateClosableStatus(EmergencyAlert alert) {
+        if (alert.getStatus() != EmergencyAlertStatus.ACTIVE
+                && alert.getStatus() != EmergencyAlertStatus.ACKNOWLEDGED) {
+
+            throw new BusinessException(
+                    WearableErrorCode.EMERGENCY_ALERT_STATUS_CHANGE_NOT_ALLOWED
+            );
+        }
+    }
+
+    private String stripToNull(String value) {
+        if (value == null) {
+            return null;
+        }
+
+        String normalized = value.strip();
+
+        return normalized.isEmpty()
+                ? null
+                : normalized;
     }
 }
